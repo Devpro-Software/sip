@@ -272,6 +272,8 @@ func (c *Client) createSIPParticipant(ctx context.Context, req *rpc.InternalCrea
 		featureFlags:    req.FeatureFlags,
 		mediaEncryption: enc,
 		displayName:     req.DisplayName,
+		requestUriUser:  req.GetRequestUriUser(),
+		contactUser:     req.GetContactUser(),
 	}
 	log.Infow("Creating SIP participant")
 	call, err := c.newCall(ctx, tid, c.conf, log, LocalTag(req.SipCallId), roomConf, sipConf, state, req.ProjectId)

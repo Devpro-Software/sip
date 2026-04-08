@@ -66,6 +66,8 @@ type sipOutboundConfig struct {
 	featureFlags    map[string]string
 	mediaEncryption sdp.Encryption
 	displayName     *string
+	requestUriUser  string
+	contactUser     string
 }
 
 type outboundCall struct {
@@ -104,6 +106,9 @@ func (c *Client) newCall(ctx context.Context, tid traceid.ID, conf *config.Confi
 
 	tr := TransportFrom(sipConf.transport)
 	contact := c.ContactURI(tr)
+	if sipConf.contactUser != "" {
+		contact.User = sipConf.contactUser
+	}
 	if sipConf.host == "" {
 		sipConf.host = contact.GetHost()
 	}
@@ -608,7 +613,11 @@ func (c *outboundCall) sipSignal(ctx context.Context, tid traceid.ID) error {
 
 	c.mon.InviteReq()
 
-	toUri := CreateURIFromUserAndAddress(c.sipConf.to, c.sipConf.address, TransportFrom(c.sipConf.transport))
+	uriUser := c.sipConf.to
+	if c.sipConf.requestUriUser != "" {
+		uriUser = c.sipConf.requestUriUser
+	}
+	toUri := CreateURIFromUserAndAddress(uriUser, c.sipConf.address, TransportFrom(c.sipConf.transport))
 
 	ringing := false
 	sdpResp, err := c.cc.Invite(ctx, toUri, c.sipConf.user, c.sipConf.pass, c.sipConf.headers, sdpOfferData, func(code sip.StatusCode, hdrs Headers) {
