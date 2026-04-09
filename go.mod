@@ -144,4 +144,4 @@ require (
 	google.golang.org/grpc v1.79.1 // indirect
 )
 
-replace github.com/livekit/protocol => ../protocol
+replace github.com/livekit/protocol => github.com/Devpro-Software/protocol v0.0.0-20260408191341-082d9b88ffee
